@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>آزمایشگاه</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="آزمایشگاه"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>body{margin:0}#gate{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#04191f,#07303a 55%,#363b17);color:#f3f1e6;font:17px/1.8 Vazirmatn,"Geeza Pro",Tahoma,sans-serif;text-align:center}
+#gate form{width:min(320px,86vw)}#gate svg{width:130px;margin-bottom:10px}#gate input,#gate button{width:100%;box-sizing:border-box;height:52px;border-radius:14px;border:0;font:inherit;font-size:19px;text-align:center}
+#gate input{background:#0b2a32;color:#f3f1e6;border:2px solid #2b525b;direction:rtl}#gate input:focus{outline:0;border-color:#f6bccb}#gate button{background:#f6bccb;color:#3a0f1c;font-weight:700;margin-top:12px}#gate button:disabled{opacity:.6}
+#gate p{margin:12px 0;min-height:1.8em}</style></head><body>
+<div id="gate"><form id="f"><svg viewBox="-60 -60 120 120" aria-hidden="true"><g fill="#f6bccb"><path id="p" d="M0 0C-16 -14 -18 -38 0 -56C18 -38 16 -14 0 0Z"/><use href="#p" transform="rotate(60)"/><use href="#p" transform="rotate(120)"/><use href="#p" transform="rotate(180)"/><use href="#p" transform="rotate(240)"/><use href="#p" transform="rotate(300)"/></g><circle r="6" fill="#8d9440"/></svg>
+<label for="k" style="display:block;margin-bottom:14px">اول به یه سؤال رمزی جواب بده:<b style="display:block;font-size:26px;line-height:1.5;margin-top:4px">یه فحش با «ج»؟</b></label><input id="k" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button id="b">باز کن</button><p id="m" role="status"></p></form></div>
+<script>
+const CFG={"salt": "RqjAAtxZvubLxH2XsXTDrQ==", "it": 600000, "files": {"core": {"f": "537ebaee112f.bin", "n": 1535086}, "body.glb": {"f": "6bd515397c53.bin", "n": 5206264}, "k-bio.json": {"f": "d348f7fc00e5.bin", "n": 1340251}, "k-phy.json": {"f": "e0fd9fd5c268.bin", "n": 559209}, "k-che.json": {"f": "cf2535134446.bin", "n": 734765}}};const $=i=>document.getElementById(i),say=t=>$('m').textContent=t;
+const u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const norm=s=>s.normalize('NFKC').toLowerCase().replace(/ي|ى/g,'ی').replace(/ك/g,'ک').replace(/[^\p{L}\p{N}]/gu,'');
+const db=(m,f)=>new Promise((ok,no)=>{const o=indexedDB.open('lab-gate',1);o.onupgradeneeded=()=>o.result.createObjectStore('k');o.onerror=no;o.onsuccess=()=>{const t=o.result.transaction('k',m),r=f(t.objectStore('k'));t.oncomplete=()=>ok(r.result);t.onerror=no}});
+async function derive(p){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(p)),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:u8(CFG.salt),iterations:CFG.it},b,{name:'AES-GCM',length:256},false,['decrypt'])}
+const open_=async(key,buf)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
+async function load(name,prog){const f=CFG.files[name],r=await fetch(f.f);if(!r.ok)throw Error('net');if(!prog||!r.body)return new Uint8Array(await r.arrayBuffer());const rd=r.body.getReader(),out=new Uint8Array(f.n);let n=0;for(;;){const{done,value}=await rd.read();if(done)break;out.set(value,n);n+=value.length;prog(n,f.n)}return out}
+async function enter(key,keep){const core=JSON.parse(new TextDecoder().decode(await open_(key,(await load('core')))));if(keep)db('readwrite',s=>s.put(key,CFG.salt)).catch(()=>{});
+ window.__get=async(n,p)=>open_(key,await load(n,p));for(const[fam,b,w]of core.fonts){const F=new FontFace(fam,u8(b).buffer,w?{weight:w}:{});document.fonts.add(F);F.load()}
+ const st=document.createElement('style');st.textContent=core.css;document.head.append(st);document.title=core.title;document.body.innerHTML=core.body;const s=document.createElement('script');s.type='module';s.src=URL.createObjectURL(new Blob([core.js],{type:'text/javascript'}));document.body.append(s)}
+$('f').onsubmit=async e=>{e.preventDefault();if(!norm($('k').value))return say('یه چیزی بنویس دیگه');$('b').disabled=true;say('در حال باز کردن…');try{await enter(await derive($('k').value),true)}catch(x){console.error(x);say(x.name=='OperationError'?'نه، این نبود! یه فحش دیگه با ج':'باز نشد؛ اینترنت را بررسی کن');$('b').disabled=false}};
+(async()=>{if(!window.crypto||!crypto.subtle)return say('این مرورگر قدیمی است؛ آیپد را به‌روز کن');let k;try{k=await db('readonly',s=>s.get(CFG.salt))}catch{}if(k){$('b').disabled=true;say('در حال باز کردن…');try{await enter(k)}catch(x){console.error(x);$('b').disabled=false;say(x.name=='OperationError'?'':'باز نشد؛ اینترنت را بررسی کن')}}else $('k').focus()})();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>

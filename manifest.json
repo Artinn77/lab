@@ -1,0 +1,1 @@
+{"name": "آزمایشگاه", "short_name": "آزمایشگاه", "lang": "fa", "dir": "rtl", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#07303a", "theme_color": "#07303a", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
